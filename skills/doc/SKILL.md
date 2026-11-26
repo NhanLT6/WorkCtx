@@ -25,5 +25,7 @@ Awesome token overrides, so there are no handmade components to maintain.
 4. A review doc starts from the same template; only the section order differs. Follow `rules.md` in this folder: header, headings, color, diagrams, section order, decisions, runbook.
 5. Write in the project's doc style. Write dates only when known.
 6. Check light and dark, every diagram, and Copy (also when the file is opened from disk). Give the user the path.
+7. Ticket doc: run `python doc2md.py <path to doc.html>` from this folder to write `doc.md` for AI readers. Run it again
+   after every change to `doc.html`.
 
 Keep a ticket doc in step with its plan: when a decision or the code changes, update both.

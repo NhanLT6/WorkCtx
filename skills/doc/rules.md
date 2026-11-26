@@ -121,12 +121,21 @@ Icons say who or what does a step, so a reader can scan a chart by actor. Font A
 
 Ticket doc, which explains how today's code works and how the change alters it:
 
-1. Journey today, then how the system processes it behind the scenes, then the journey after the change.
-2. New logic, for example check results and their messages.
-3. Each affected area in its own section. Do not bundle unrelated areas.
-4. Local test setup and runbook.
-5. Terms in the code.
-6. QA cases and decisions.
+1. Current flow: the journey today, then how the system processes it behind the scenes.
+2. Flow after the change, then the new logic (for example check results and their messages, or a rule with a table of
+   worked examples).
+3. Impact on the current flow: one table (`table.plain.wide`), one row per affected area with Area, Today, Change and
+   Notes columns, short cells. Add a chart or before and after only for an area that needs it. Do not bundle
+   unrelated areas.
+4. Testing: one collapsed runbook with setup steps and QA cases together (rules in "Runbook").
+5. Decisions, kept as history, then any open questions.
+6. A hidden to-do block (see "To-do block").
+
+There is no terms section: define a term in one sentence where it first appears in 1 to 3, with the class, table or
+enum name. The reader of 1 and 2 needs the definition there, not in a tag at the end.
+
+The reader's priority is sections 1 and 2: how things work today and what changes. Sections 3 to 5 are read when
+needed, so keep them short.
 
 Ticket doc for reviewing another developer's build:
 
@@ -165,6 +174,19 @@ summary that says what is inside. After a restructure, remove references that no
 - Once settled, drop the questions and keep a Decisions list: what was chosen, when (if known), why. Same content as
   the plan.
 - A question still open during coding stays listed until it is settled.
+- Decisions have their own section, in order, as a history. They do not repeat the QA cases.
+
+## To-do block (ticket doc)
+
+- Work left for the developer sits in a `<section hidden>` at the end, with no h2 or h3 (headings would enter Contents).
+- The reader does not see it, but `doc2md.py` still writes it to `doc.md`, so an AI can read it.
+- Delete an item when it is done; delete the block when all are done.
+
+## Markdown copy
+
+`doc2md.py` in this folder writes `doc.md` next to `doc.html` for AI readers: `python doc2md.py path/to/doc.html`.
+It keeps Mermaid and timeline sources and drops the page script. Never edit `doc.md` by hand; regenerate it after
+every change to `doc.html`.
 
 ## Runbook (ticket doc)
 
@@ -175,6 +197,8 @@ summary that says what is inside. After a restructure, remove references that no
 - Each step has aligned labeled rows: Do, Open (link), Expect, SQL. Leave out rows a step does not need.
 - Code blocks have Copy, links also Open. A ticked step fades: grey chip, struck title.
 - Collapsed by default, for example "Runbook: test today's flow locally, step by step with SQL".
+- QA cases are steps in the same runbook, not a separate section. Setup steps use keys S1, S2; cases use T1, T2. A
+  case quotes the exact text the tester should see, so nothing points back to another section.
 
 ## Audience and content
 

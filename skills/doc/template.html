@@ -90,6 +90,10 @@ table.plain { width: 100%; border-collapse: collapse; font-size: 15px; backgroun
 table.plain th, table.plain td { text-align: left; vertical-align: top; padding: 8px 12px; border-top: 1px solid var(--wa-color-surface-border); }
 table.plain th { background: var(--wa-color-surface-lowered); font-weight: 600; border-top: 0; }
 table.plain td:nth-child(2) { font-family: var(--wa-font-family-code); font-size: 13px; white-space: nowrap; }
+table.plain.wide { table-layout: fixed; }
+table.plain.wide th:first-child { width: 110px; }
+table.plain.wide td:nth-child(2) { font-family: inherit; font-size: inherit; white-space: normal; }
+table.plain.wide td { overflow-wrap: anywhere; }
 .decisions { list-style: none; margin: 0; padding: 0; background: var(--wa-color-surface-default); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-l); }
 .decisions li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 9px 14px; border-top: 1px solid var(--wa-color-surface-border); font-size: 15px; }
 .decisions li:first-child { border-top: 0; }
@@ -132,8 +136,9 @@ footer { font-size: 14px; color: var(--wa-color-text-quiet); }
      summary, and KEY_PREFIX in the script (a new prefix per doc, or ticks leak between docs). The Contents menu is
      built from the h2 and h3 headings; give every section a heading and nothing else to maintain.
   2. Replace every sample below with verified content. Keep what the page needs, delete the rest. Rules: rules.md.
-  3. Ticket doc keeps this section order: journey (today, behind the scenes, after), new logic, each affected area in
-     its own section, local test setup and runbook, terms, QA cases and decisions.
+  3. Ticket doc keeps this section order: current flow (today, behind the scenes), flow after the change with the new
+     logic, impact table, testing (one collapsed runbook with setup and QA cases), decisions, and a hidden to-do block.
+     Terms are defined inline where first used.
      Review of another developer's build: flow today, what the ticket asks, build compared with the AC, questions and
      decisions, local test setup (rules.md, Section order).
      Explainer: what it is, how it works, variants (a table), where it appears in the code, limits, terms, sources. Use
@@ -160,7 +165,8 @@ footer { font-size: 14px; color: var(--wa-color-text-quiet); }
 
 <section>
   <div class="wa-stack">
-    <h2><span class="num">1</span>Journey</h2>
+    <h2><span class="num">1</span>Current flow</h2>
+    <p>Define a term in one sentence where it first appears, with the class, table or enum name. Enums as <code>Name (value)</code>. No separate terms section.</p>
 
     <h3>Today</h3>
     <p class="quiet icons"><i class="fa fa-user"></i>person <i class="fa fa-clock"></i>background job <i class="fa fa-envelope"></i>email <i class="fa fa-plug"></i>external system</p>
@@ -193,7 +199,12 @@ flowchart LR
   end
   b --> c
     </script>
+  </div>
+</section>
 
+<section>
+  <div class="wa-stack">
+    <h2><span class="num">2</span>Flow after the change</h2>
     <div class="wa-cluster"><h3>After TICKET-ID</h3><wa-badge variant="brand">New or changed step</wa-badge></div>
     <script type="text/plain" class="mm">
 flowchart LR
@@ -210,13 +221,9 @@ flowchart LR
       <div><dt>What changed</dt><dd>Say what is new and where it lives in the code. Mark the changed part of a URL:
         <div class="link-sample">example.com/start/{id}<mark>?ref={ref}</mark></div></dd></div>
     </dl>
-  </div>
-</section>
 
-<section>
-  <div class="wa-stack">
-    <h2><span class="num">2</span>New logic</h2>
-    <p class="lead">For example the checks a new screen runs and the message for each result. Follow the line down.</p>
+    <h3>New logic</h3>
+    <p class="lead">For example the checks a new screen runs and the message for each result. Follow the line down. A rule with dates or numbers gets a table of worked examples.</p>
     <div class="wa-cluster">
       <wa-badge variant="danger">Blocked</wa-badge>
       <wa-badge variant="warning">Warning</wa-badge>
@@ -234,7 +241,6 @@ flowchart TD
   class Y1 warn
   class OK ok
     </script>
-    <h3>Message for each result</h3>
     <div class="messages">
       <wa-callout variant="danger"><b>Blocked.</b> The exact text the user sees.<span class="why">When it happens.</span></wa-callout>
       <wa-callout variant="warning"><b>Warning.</b> The exact text the user sees.</wa-callout>
@@ -245,8 +251,16 @@ flowchart TD
 
 <section>
   <div class="wa-stack">
-    <h2><span class="num">3</span>Affected area</h2>
-    <p class="lead">One section per affected area; do not bundle unrelated ones. A state change fits in one chart: the removed edge dashed grey, the new edge brand.</p>
+    <h2><span class="num">3</span>Impact on the current flow</h2>
+    <p class="lead">One table, one row per affected area, short cells. Add a chart or a before and after only for an area that needs it.</p>
+    <table class="plain wide">
+      <thead><tr><th>Area</th><th>Today</th><th>Change</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Area name</td><td>What it does now.</td><td>What changes.</td><td>Risk, dependency or a link to a decision (<a href="#d1">D1</a>).</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Detail for one area (optional)</h3>
     <div class="wa-cluster"><wa-badge variant="brand">New trigger</wa-badge><wa-badge>Removed trigger, dashed</wa-badge></div>
     <script type="text/plain" class="mm">
 flowchart LR
@@ -256,12 +270,6 @@ flowchart LR
   linkStyle 0 stroke:{--wa-color-neutral-border-normal},stroke-dasharray:5 4
   linkStyle 1 stroke:{--wa-color-brand-border-loud},stroke-width:2.5px
     </script>
-    <dl class="notes">
-      <div><dt>Today</dt><dd>What triggers it now.</dd></div>
-      <div><dt>After</dt><dd>What triggers it after the change.</dd></div>
-    </dl>
-
-    <h3>Renamed text</h3>
     <p class="lead">For text that changes in place, such as a renamed notification: old on the left, new on the right.</p>
     <div class="notif">
       <wa-card class="old"><b>Old title</b><p class="quiet">Old description, and when it is sent.</p></wa-card>
@@ -273,7 +281,8 @@ flowchart LR
 
 <section>
   <div class="wa-stack">
-    <h2><span class="num">4</span>Local test setup</h2>
+    <h2><span class="num">4</span>Testing</h2>
+    <p>Local setup in one or two lines, then one collapsed runbook. QA cases are steps in it, so setup, SQL and cases live in one place. Cases follow the plan's Verification list.</p>
     <table class="plain">
       <thead><tr><th>Project</th><th>Steps</th><th>What it does in a local test</th></tr></thead>
       <tbody>
@@ -284,17 +293,17 @@ flowchart LR
     <wa-callout variant="brand"><b>Shortcut.</b> A way to test without the real third-party system.</wa-callout>
 
     <wa-details>
-      <span slot="summary">Runbook: test locally, step by step <wa-badge id="runCount"></wa-badge></span>
+      <span slot="summary">Runbook: setup and QA cases <wa-badge id="runCount"></wa-badge> <wa-badge id="qaCount"></wa-badge></span>
       <div class="wa-stack" style="--gap: 12px">
-        <p class="quiet">Fill in the test values once; every link and query below uses them. Letters match the processing chart.</p>
+        <p class="quiet">Fill in the test values once; every link and query below uses them. Keys S are setup, T are cases.</p>
         <div class="vars">
           <wa-input size="s" label="Record ID" data-var="id" inputmode="numeric"></wa-input>
           <wa-input size="s" label="Reference" data-var="ref"></wa-input>
           <span class="queue">Worked out from the inputs <b data-show="slot"></b></span>
         </div>
         <div class="steps">
-          <div class="step"><span class="key">0</span><div class="step-body">
-            <wa-checkbox id="r0">Set up locally</wa-checkbox>
+          <div class="step"><span class="key">S1</span><div class="step-body">
+            <wa-checkbox id="r1">Set up locally</wa-checkbox>
             <dl class="kv">
               <dt>Do</dt><dd>What to start and which record to pick.</dd>
               <dt>Expect</dt><dd>What the data should look like before the test.</dd>
@@ -304,12 +313,12 @@ flowchart LR
 SELECT Id, Status FROM Records WHERE Id = @id;"></pre></dd>
             </dl>
           </div></div>
-          <div class="step"><span class="key">a-b</span><div class="step-body">
-            <wa-checkbox id="r1">Trigger the flow</wa-checkbox>
+          <div class="step"><span class="key">T1</span><div class="step-body">
+            <wa-checkbox id="t1">The happy case works</wa-checkbox>
             <dl class="kv">
               <dt>Do</dt><dd>What to click or call.</dd>
               <dt>Open</dt><dd><pre class="tpl link" data-tpl="https://localhost:44300/start/{id}?ref={ref}"></pre></dd>
-              <dt>Expect</dt><dd>What the page or the data shows.</dd>
+              <dt>Expect</dt><dd>The exact text or data the tester should see.</dd>
             </dl>
           </div></div>
         </div>
@@ -320,43 +329,24 @@ SELECT Id, Status FROM Records WHERE Id = @id;"></pre></dd>
 
 <section>
   <div class="wa-stack">
-    <h2><span class="num">5</span>Terms in the code</h2>
-    <dl class="notes">
-      <div><dt>Term</dt><dd>What it means here, with the class, table or enum name. Enums as <code>Name (value)</code>.</dd></div>
-    </dl>
+    <h2><span class="num">5</span>Decisions</h2>
+    <p class="quiet">Kept as history. Open questions go in the block below, ready to ask the PO; once all are settled, delete it.</p>
+    <ul class="decisions">
+      <li id="d1"><time>D1</time><span><b>What was chosen.</b> <span class="why">Why. Same content as the plan.</span></span></li>
+    </ul>
+    <h3>Open questions</h3>
+    <ul class="decisions">
+      <li><span><b>The question.</b> <span class="why">Why it matters and who can answer.</span></span></li>
+    </ul>
   </div>
 </section>
 
-<section>
+<section hidden>
   <div class="wa-stack">
-    <h2><span class="num">6</span>QA cases and decisions</h2>
-
-    <div class="wa-cluster"><h3>QA cases</h3><wa-badge id="qaCount"></wa-badge></div>
-    <p class="quiet">Ticks are saved in this browser only. Cases follow the plan's Verification list.</p>
+    <p><b>To do</b> <wa-badge id="todoCount"></wa-badge></p>
     <div class="checks">
-      <wa-checkbox id="t1">The happy case works</wa-checkbox>
-      <wa-checkbox id="t2">The first blocked case is blocked</wa-checkbox>
-      <a href="#recipe-t2">How to reproduce the blocked case</a>
+      <wa-checkbox id="w1">Open item. Delete it when done. No headings in this section, so it stays out of Contents.</wa-checkbox>
     </div>
-    <wa-details id="recipe-t2">
-      <span slot="summary">Reproduce the blocked case</span>
-      <ol>
-        <li>One action per line, the button or link in <b>bold</b>.</li>
-        <li>The next action.</li>
-        <li>Expected result: what the tester sees.</li>
-      </ol>
-    </wa-details>
-
-    <h3>Open questions</h3>
-    <p class="quiet">While any are open, list them here, ready to ask the PO. When all are settled, delete this block and keep Decisions.</p>
-    <ul class="decisions">
-      <li><time></time><span><b>The question.</b> <span class="why">Why it matters and who can answer.</span></span></li>
-    </ul>
-
-    <h3>Decisions</h3>
-    <ul class="decisions">
-      <li><time>2026-01-01</time><span><b>What was chosen.</b> <span class="why">Why. Same content as the plan.</span></span></li>
-    </ul>
   </div>
 </section>
 
@@ -558,8 +548,8 @@ $$("wa-input[data-var]").forEach(inp => {
 /* ---------- Checkboxes: saved ticks and counters ---------- */
 const ticks = get("checks", {});
 const count = (ids, el) => el.textContent = `${ids.filter(i => $("#" + i).checked).length} / ${ids.length}`;
-const runIds = $$('wa-checkbox[id^="r"]').map(c => c.id), qaIds = $$('wa-checkbox[id^="t"]').map(c => c.id);
-function counts() { count(runIds, $("#runCount")); count(qaIds, $("#qaCount")); }
+const runIds = $$('wa-checkbox[id^="r"]').map(c => c.id), qaIds = $$('wa-checkbox[id^="t"]').map(c => c.id), todoIds = $$('wa-checkbox[id^="w"]').map(c => c.id);
+function counts() { count(runIds, $("#runCount")); count(qaIds, $("#qaCount")); count(todoIds, $("#todoCount")); }
 const markStep = b => b.closest(".step")?.classList.toggle("done", b.checked); // runbook row fades when ticked
 $$("wa-checkbox").forEach(b => {
   b.checked = !!ticks[b.id]; markStep(b);
@@ -567,7 +557,7 @@ $$("wa-checkbox").forEach(b => {
 });
 
 /* ---------- Contents: built from the headings, follows the scroll ---------- */
-// Text of a heading with a space between its parts: "1" + "Journey", "TICKET-ID" + "Title"
+// Text of a heading with a space between its parts: "1" + "Current flow", "TICKET-ID" + "Title"
 const headText = h => [...h.childNodes].filter(n => !n.classList?.contains("epic")).map(n => n.textContent.trim()).join(" ").trim();
 const heads = $$("main h2, main h3"), toc = $("#toc"), here = $("#here");
 const links = heads.map((h, i) => {
