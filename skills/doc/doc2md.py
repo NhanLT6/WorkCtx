@@ -1,4 +1,4 @@
-"""Convert a ticket doc.html into doc.md for AI readers. Usage: python doc2md.py path/to/doc.html"""
+"""Convert a doc page (ticket doc.html or a system doc) into a .md copy for AI readers. Usage: python doc2md.py path/to/page.html"""
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
