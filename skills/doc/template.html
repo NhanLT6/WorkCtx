@@ -98,6 +98,7 @@ table.plain.wide td { overflow-wrap: anywhere; }
 .decisions li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 9px 14px; border-top: 1px solid var(--wa-color-surface-border); font-size: 15px; }
 .decisions li:first-child { border-top: 0; }
 .decisions time { font: 13px/1.9 var(--wa-font-family-code); color: var(--wa-color-text-quiet); }
+.decisions li > span:only-child { grid-column: 1 / -1; } /* a line without a key spans the row */
 .decisions .why { color: var(--wa-color-text-quiet); }
 .checks { display: grid; gap: 6px; background: var(--wa-color-surface-default); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-l); padding: 12px 14px; }
 wa-card p, wa-details p { margin: 4px 0 0; }
@@ -143,6 +144,10 @@ footer { font-size: 14px; color: var(--wa-color-text-quiet); }
      decisions, local test setup (rules.md, Section order).
      Explainer: what it is, how it works, variants (a table), where it appears in the code, limits, terms, sources. Use
      the same parts; the h1 is the topic name (no ticket ID) and there is no runbook, QA or decisions.
+     System doc (how a system works and why, no ticket): overview, how it works, rules, data, interfaces and code,
+     operations, decisions with open questions, hidden to-do. The h1 is the system name (no ticket ID); no impact
+     table, runbook or QA. Keep what every read needs visible and fold reference into wa-details (rules.md, Visible
+     or collapsed).
   4. Diagram sources sit in <script type="text/plain" class="mm">, never <pre> (it eats <br/>). No hex colors. Node classes: changed (new or changed step), block,
      warn, ok, end1 (where a flow stops). A source can name a theme token in braces: {--wa-color-brand-border-loud}.
   5. Do not add CSS colors. The look comes from the token block in <style>.
@@ -336,7 +341,7 @@ SELECT Id, Status FROM Records WHERE Id = @id;"></pre></dd>
     </ul>
     <h3>Open questions</h3>
     <ul class="decisions">
-      <li><span><b>The question.</b> <span class="why">Why it matters and who can answer.</span></span></li>
+      <li id="q1"><time>Q1</time><span><b>The question.</b> <span class="why">Why it matters and who can answer.</span></span></li>
     </ul>
   </div>
 </section>
@@ -547,7 +552,8 @@ $$("wa-input[data-var]").forEach(inp => {
 
 /* ---------- Checkboxes: saved ticks and counters ---------- */
 const ticks = get("checks", {});
-const count = (ids, el) => el.textContent = `${ids.filter(i => $("#" + i).checked).length} / ${ids.length}`;
+// A doc without a runbook or to-do block has no counter; skip it instead of failing the whole script.
+const count = (ids, el) => { if (el) el.textContent = `${ids.filter(i => $("#" + i).checked).length} / ${ids.length}`; };
 const runIds = $$('wa-checkbox[id^="r"]').map(c => c.id), qaIds = $$('wa-checkbox[id^="t"]').map(c => c.id), todoIds = $$('wa-checkbox[id^="w"]').map(c => c.id);
 function counts() { count(runIds, $("#runCount")); count(qaIds, $("#qaCount")); count(todoIds, $("#todoCount")); }
 const markStep = b => b.closest(".step")?.classList.toggle("done", b.checked); // runbook row fades when ticked

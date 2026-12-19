@@ -24,7 +24,9 @@ Structure and headings carry understanding. Color only marks what needs attentio
 - Ticket doc h1: `{ticket ID} {ticket title}`, ID in brand color, then a smaller quiet line inside the h1:
   `Epic {epic ID} {epic title}`. Leave out the epic line when there is none.
 - Explainer h1: the topic name, with an optional smaller line for the context it relates to.
-- Under the h1, one or two sentences: what the ticket changes and why, or what the technique is for.
+- System doc h1: the system name, with an optional smaller line for the product or area it belongs to. No ID badge.
+- Under the h1, one or two sentences: what the ticket changes and why, what the technique is for, or what the system
+  does and the one rule that shapes it.
 - The page title block has no badges, legend, source or revision line, or second title. Sources and revisions go in
   the footer.
 
@@ -43,8 +45,11 @@ Structure and headings carry understanding. Color only marks what needs attentio
 - Ticket doc: `doc.html` in the ticket folder, next to `plan.md`. A second doc for the same ticket is
   `doc-<topic>.html`.
 - Explainer: `<topic>.html` in the docs folder, topic in lowercase kebab-case (`pixel-tracking.html`).
+- System doc: `<system>.html` in the docs folder, lowercase kebab-case (`leaf-wallet.html`). One page per system; it
+  is updated in place, never copied per change.
 - Never `technical-document.html`, `index.html`, `map-*.html` or a name with a date or version.
-- `KEY_PREFIX` in the script is `doc-<ticket ID or topic>-`, so two docs in one browser never share ticks or views.
+- `KEY_PREFIX` in the script is `doc-<ticket ID, system or topic>-`, so two docs in one browser never share ticks or
+  views.
 
 ## Headings and spacing
 
@@ -117,6 +122,21 @@ Icons say who or what does a step, so a reader can scan a chart by actor. Font A
   and ignore callbacks that arrive without one, or every redraw overwrites the saved view with the default.
 - A diagram inside a closed `wa-details` has no width; set up drag and zoom when it opens.
 
+## Visible or collapsed
+
+A doc is read many times. What a reader needs on every read stays visible; the rest folds away so the page opens
+short.
+
+- Visible: the summary, the moving parts, the main flows with their diagrams and notes, the rules that decide
+  behavior, the decision lines, open questions.
+- Collapsed (`wa-details`): reference a reader looks up only when needed, such as full column lists, endpoint and code
+  maps, worked examples, edge cases, costs and limits, the options compared for a decision, runbooks.
+- The summary of a `wa-details` names what is inside ("Columns of all six tables"), so a reader knows whether to open
+  it. Never "More" or "Details".
+- A section whose content is all reference keeps its heading visible, with the reference collapsed under one or two
+  lines that say what the section is for. A heading never sits alone over nothing.
+- When unsure, ask: would a reader who knows the system skip this on a normal read? Then collapse it.
+
 ## Section order
 
 Ticket doc, which explains how today's code works and how the change alters it:
@@ -150,6 +170,25 @@ Ticket doc for reviewing another developer's build:
 Leave out commit lists, commit hashes and code line numbers; cite a path and a method name. The revision checked goes in
 the footer.
 
+System doc, which records how a system works and why it is built that way. It suits a project or area without
+tickets, or a reference that outlives the tickets that built it. It describes the system as built or as decided, not
+a change, so it has no impact table, runbook or QA cases; a change to the system gets its own ticket doc.
+
+1. Overview: what the system does, one diagram of the moving parts, the rule that shapes it.
+2. How it works: one h3 per main flow, each with a diagram and visible notes. Edge cases and failure handling of a
+   flow sit collapsed under it.
+3. Rules: the limits and business rules that decide behavior, in one visible table. Worked examples collapsed.
+4. Data: one visible line per table or store with what it is for; columns and data rules collapsed.
+5. Interfaces and code: endpoints, events and the code map, collapsed under a one-line purpose.
+6. Operations: environments, cost and limits, monitoring, collapsed. Leave the section out when there is nothing.
+7. Decisions: visible decision lines as history, each with what was chosen and why in one line. The options compared
+   for each decision sit in one collapsed block below the list, one entry per decision, linked from the line. Then
+   open questions.
+8. A hidden to-do block for work not yet built, as in a ticket doc.
+
+Write it in present tense for what is built and for what is decided but not built yet; mark the second with a neutral
+"Not built yet" badge next to its heading, and remove the badge in the update that ships it.
+
 Explainer:
 
 1. What it is: summary and one diagram of the moving parts.
@@ -166,7 +205,7 @@ inside it (`.link-sample` with `<mark>`), and a value worked out from the test v
 Both: keep core explanation visible. Collapse (`wa-details`) only optional long material such as a runbook, with a
 summary that says what is inside. After a restructure, remove references that no longer point anywhere.
 
-## Questions and decisions (ticket doc)
+## Questions and decisions (ticket doc and system doc)
 
 - While questions are open, list them under "Open questions", ready to ask the PO.
 - A spot in a diagram that depends on an open question can carry its number (`Q1`) in the label, so the doubt shows in
@@ -175,6 +214,10 @@ summary that says what is inside. After a restructure, remove references that no
   the plan.
 - A question still open during coding stays listed until it is settled.
 - Decisions have their own section, in order, as a history. They do not repeat the QA cases.
+- Each decision line carries its key (`D1`) in the `time` slot; an open question carries `Q1`. A line without a key
+  spans the full width, but keyed lines are easier to link to.
+- System doc: a decision that is reversed stays in the list, struck through, with a new line that replaces it and
+  links back.
 
 ## To-do block (ticket doc)
 

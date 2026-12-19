@@ -114,8 +114,8 @@ agents read. Each skill stays at or under 40 lines.
 | `learn` | Change implemented and verified | Feature pages and their frontmatter; plan status `done` |
 | `review` | Wiki health | Report only, unless asked to fix |
 
-Standalone skill, `skills/doc`: one HTML technical doc page (Web Awesome, Mermaid, Highlight.js) for a complex ticket
-or an explainer of a technique. It works in any repo, so `install.ps1` links it at user level (`~/.claude/skills`,
+Standalone skill, `skills/doc`: one HTML technical doc page (Web Awesome, Mermaid, Highlight.js) for a complex ticket,
+a system doc (how a system works and why, for projects or areas without tickets), or an explainer of a technique. It works in any repo, so `install.ps1` links it at user level (`~/.claude/skills`,
 `~/.agents/skills`) instead of into `wiki/skills`. In a WorkCtx repo a ticket doc goes in its ticket folder. Its
 `SKILL.md` stays short; the detail lives in `rules.md` and `template.html` beside it.
 
